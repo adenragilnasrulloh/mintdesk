@@ -69,7 +69,11 @@
 
     <section id="triage">
       <h2>3 · Triage queue</h2>
-      <p class="hint">Tickets persist in your browser (localStorage). Demo tickets are labelled DEMO — delete them when you start real triage.</p>
+      <p class="hint">Tickets persist in your browser (localStorage). Demo tickets are labelled DEMO — delete them when you start real triage. Export bundles the latest verification result and the current tickets into one local download.</p>
+      <div class="row">
+        <button type="button" id="export-md-btn" class="ghost" disabled>Export report (.md)</button>
+        <button type="button" id="export-json-btn" class="ghost" disabled>Export report (.json)</button>
+      </div>
       <div class="filters">
         <select id="filter-priority" aria-label="Filter by priority">
           <option value="">All priorities</option>

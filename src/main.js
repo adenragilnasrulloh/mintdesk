@@ -12,6 +12,7 @@ import {
   ticketFromVerification,
 } from "./triage.js";
 import { isAddress } from "./bsc.js";
+import { buildReportMarkdown, reportJsonText } from "./report.js";
 import { ensureKey, explainResult } from "./openrouter.js";
 
 const TICKETS_KEY = "mintdesk.tickets.v1";
@@ -180,6 +181,43 @@ $("agentid-demo").addEventListener("click", () => {
   $("handle-input").value = DEMO_HANDLE;
   $("wallet-input").value = DEMO_WALLET;
 });
+
+// ---------- Export report ----------
+// Local-only download of a deterministic triage report (Blob +
+// URL.createObjectURL). Nothing leaves the browser; no backend, no fetch.
+function hasReportContent() {
+  return Boolean(lastResult) || tickets.length > 0;
+}
+
+function updateExportButtons() {
+  $("export-md-btn").disabled = !hasReportContent();
+  $("export-json-btn").disabled = !hasReportContent();
+}
+
+function downloadReport(kind) {
+  if (!hasReportContent()) return;
+  const input = {
+    result: lastResult,
+    tickets,
+    generatedAt: new Date().toISOString(),
+  };
+  const isJson = kind === "json";
+  const text = isJson ? reportJsonText(input) : buildReportMarkdown(input);
+  const blob = new Blob([text], {
+    type: isJson ? "application/json" : "text/markdown",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `mintdesk-report-${new Date().toISOString().slice(0, 10)}.${kind}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+$("export-md-btn").addEventListener("click", () => downloadReport("md"));
+$("export-json-btn").addEventListener("click", () => downloadReport("json"));
 
 // ---------- Tickets ----------
 function renderTickets() {

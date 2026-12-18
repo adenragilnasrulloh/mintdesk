@@ -5,6 +5,7 @@
 
 import { verifyContract } from "../src/verifier.js";
 import { verifyAgentId } from "../src/agentid.js";
+import { buildReportJson, buildReportMarkdown } from "../src/report.js";
 
 const PIXIU = "0x5777c2f59c65003ddebb018517b09f7ba0691202";
 const KIJIN = "0x625188954784D2f8c542FE8206050fF540Ae3B20";
@@ -68,6 +69,27 @@ try {
   check("Agent ID astrajingga0704 verified for demo wallet", r.verified === true && r.status === "verified", r.detail);
 } catch (err) {
   check("Agent ID check runs", false, String(err.message || err));
+}
+
+// 6. Report export builders — pure functions, deterministic output.
+try {
+  const input = {
+    result: {
+      verdict: "CAUTION",
+      riskScore: 39,
+      facts: { address: PIXIU, hasCode: true, name: "PIXIU", symbol: "PIXIU", verified: true, sourcifyStatus: "perfect" },
+      checks: [{ id: "bytecode", label: "Has bytecode", status: "pass", detail: "ok" }],
+    },
+    tickets: [{ id: "MD-1", title: "Review PIXIU", status: "open", priority: "high" }],
+    generatedAt: "2026-12-19T00:00:00.000Z",
+  };
+  const json = buildReportJson(input);
+  check("Report JSON carries verdict/score/address", json.verification.verdict === "CAUTION" && json.verification.riskScore === 39 && json.verification.address === PIXIU);
+  check("Report JSON carries tickets", json.tickets.length === 1 && json.tickets[0].id === "MD-1");
+  const md = buildReportMarkdown(input);
+  check("Report Markdown carries verdict and ticket", md.includes("CAUTION") && md.includes("MD-1"));
+} catch (err) {
+  check("Report builders run", false, String(err.message || err));
 }
 
 console.log(failures === 0 ? "\nAll smoke checks passed." : `\n${failures} smoke check(s) FAILED.`);
